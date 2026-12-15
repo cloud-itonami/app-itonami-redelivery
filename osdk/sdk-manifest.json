@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-redelivery-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiRedelivery",
+  "ontologySha256": "d5d47a3c01b7673e6132bcdbe8accdade2d14ad31f60d702a4353fdb86fb97bc",
+  "ontologyMetadataSha256": "59e08f9e960e9dc268b430cad6601782695adfff5ffb43d964ffccbc9ec95f22",
+  "sdkTreeSha256": "99a4230b6cff47321692a32ee195199f97d0c0ea914f8e435c265b125f9f62d0",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "f659d68b3676017de97c8b5f55cbaa4dc43a28fa5663b987089b97f60bb97d5a"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "74b2abd478a5c84d21f79046bafa0bc4b8cf6ccb4987cb6021f1b5091dd402ae"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "d77627c4eca7b4ab55c1b346e8c7085fcd99ea8d70814b5aece3397cc5d1a343"
+    },
+    {
+      "path": "sdk/ontology/actions/activateRedeliveryApp.ts",
+      "sha256": "a40a53a3b6c84b65028860a0e1b09d3272d67f0b2bd4556fc4302385c3e71ac1"
+    },
+    {
+      "path": "sdk/ontology/actions/approveOperatorRunbook.ts",
+      "sha256": "96ff19e87e6425b0e9995a174a3ad8c6d6bbee0089273a8eafa3df79e3d898cf"
+    },
+    {
+      "path": "sdk/ontology/actions/compileKotobaSpec.ts",
+      "sha256": "0c6a46c95fd9317d3a8245b1af33a88a4a4b21b6de5b33a13665ac98a6cfcd86"
+    },
+    {
+      "path": "sdk/ontology/actions/executeMigrationPlan.ts",
+      "sha256": "56fa5afb50feb3d78560eb4bca419e03934630a4bd95260b10f85e65e918339d"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyWasmArtifact.ts",
+      "sha256": "b6ff41c5763d9f81b5edfbfecc8f3664a1b164075f9d278566592459d2a5c50c"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "2cfda6c3ad303ebe40cacf29030a81b91f66601e6ad9ba73cb8be885dc36edc5"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "d3c5164d32d68f2508bd1f4f22ee30030deea6b801e04aac1fb03fe256c321fb"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaSpec.ts",
+      "sha256": "ea5870716a2bd3fddd176f7f24e1b078e82595a891248be8364a1e3afdf87f11"
+    },
+    {
+      "path": "sdk/ontology/objects/KotodamaManifest.ts",
+      "sha256": "82f0aa4aad69f264cdf6f0b79bc8f8176604f0ee101d3f6b4fa0f7c59562fd4b"
+    },
+    {
+      "path": "sdk/ontology/objects/MigrationPlan.ts",
+      "sha256": "187b60f49186aa00e683ae098e63d253a56b45f031973479a5b3579817bcaee1"
+    },
+    {
+      "path": "sdk/ontology/objects/OperatorRunbook.ts",
+      "sha256": "213bddedeb031782d2bbf6ce57035d9075199a2dca839624d40c890aa2e26ef8"
+    },
+    {
+      "path": "sdk/ontology/objects/RedeliveryApp.ts",
+      "sha256": "e8b076f3787ec797d19ac2b8f20eaf1e177fe639bc66ee0f0b3f8dc056122b77"
+    },
+    {
+      "path": "sdk/ontology/objects/WasmBuildArtifact.ts",
+      "sha256": "4cf878b658883bc6adcd6eb26a3eb28c4e6ef2be03e1689c95ec96fe58761aa9"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

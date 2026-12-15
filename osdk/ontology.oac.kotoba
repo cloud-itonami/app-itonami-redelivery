@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-redelivery
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.redeliveryfrontend.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-redelivery")
+  (:iri-base "https://itonami.cloud/ns/redelivery-frontend#")
+
+  (class :redelivery-frontend/RedeliveryApp
+    (:extends [:kotoba/Resource])
+    (:implements [:redelivery-frontend/DomainGovernedArtifact])
+    (:primary-key :redelivery-frontend/entityId)
+    (:required [:redelivery-frontend/entityId :redelivery-frontend/appName :redelivery-frontend/waveNumber :redelivery-frontend/category :redelivery-frontend/language :redelivery-frontend/deploymentTimestamp :redelivery-frontend/isActive])
+    (:invariant "An application must have at least one approved OperatorRunbook before isActive can be set to true.")
+    (:meaning "governs the state transitions of the redelivery application from draft to active"))
+
+  (class :redelivery-frontend/KotobaSpec
+    (:extends [:kotoba/Resource])
+    (:implements [:redelivery-frontend/DomainGovernedArtifact])
+    (:primary-key :redelivery-frontend/entityId)
+    (:required [:redelivery-frontend/entityId :redelivery-frontend/specPath :redelivery-frontend/specType :redelivery-frontend/lineCount :redelivery-frontend/lastModified :redelivery-frontend/isCompiled])
+    (:invariant "A KotobaSpec cannot be marked isCompiled unless its specType is 'app' and lineCount is greater than zero.")
+    (:meaning "ensures that Kotoba S-form specifications are valid before WASM compilation"))
+
+  (class :redelivery-frontend/WasmBuildArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:redelivery-frontend/DomainGovernedArtifact])
+    (:primary-key :redelivery-frontend/entityId)
+    (:required [:redelivery-frontend/entityId :redelivery-frontend/artifactName :redelivery-frontend/buildVersion :redelivery-frontend/artifactSizeBytes :redelivery-frontend/buildTimestamp :redelivery-frontend/isVerified])
+    (:invariant "An artifact cannot have isVerified true unless artifactSizeBytes is within the configured acceptable range.")
+    (:meaning "validates compiled WebAssembly artifacts against expected checksums and size bounds"))
+
+  (class :redelivery-frontend/KotodamaManifest
+    (:extends [:kotoba/Resource])
+    (:implements [:redelivery-frontend/DomainGovernedArtifact])
+    (:primary-key :redelivery-frontend/entityId)
+    (:required [:redelivery-frontend/entityId :redelivery-frontend/manifestPath :redelivery-frontend/runtimeVersion :redelivery-frontend/moduleCount :redelivery-frontend/generatedTimestamp :redelivery-frontend/isValid])
+    (:invariant "A MigrationPlan must have isReversible true before executedTimestamp can be set, unless an explicit override is recorded.")
+    (:meaning "enforces safe migration execution with rollback guarantees"))
+
+  (class :redelivery-frontend/MigrationPlan
+    (:extends [:kotoba/Resource])
+    (:implements [:redelivery-frontend/DomainGovernedArtifact])
+    (:primary-key :redelivery-frontend/entityId)
+    (:required [:redelivery-frontend/entityId :redelivery-frontend/migrationName :redelivery-frontend/fromVersion :redelivery-frontend/toVersion :redelivery-frontend/estimatedDurationMs :redelivery-frontend/isReversible :redelivery-frontend/executedTimestamp])
+    (:invariant "A KotodamaManifest cannot have isValid true unless moduleCount is greater than zero and runtimeVersion is non-empty.")
+    (:meaning "ensures the Kotodama JSON-LD manifest is structurally valid and version-consistent"))
+
+  (class :redelivery-frontend/OperatorRunbook
+    (:extends [:kotoba/Resource])
+    (:implements [:redelivery-frontend/DomainGovernedArtifact])
+    (:primary-key :redelivery-frontend/entityId)
+    (:required [:redelivery-frontend/entityId :redelivery-frontend/runbookPath :redelivery-frontend/sectionCount :redelivery-frontend/lastReviewed :redelivery-frontend/isApproved])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An operator quickstart document providing step-by-step operational procedures for the redelivery frontend."))
+
+  (relation :redelivery-frontend/appContainsKotobaSpec
+    (:from :redelivery-frontend/RedeliveryApp)
+    (:to :redelivery-frontend/KotobaSpec)
+    (:foreign-key :redelivery-frontend/entityId))
+
+  (relation :redelivery-frontend/kotobaSpecProducesWasm
+    (:from :redelivery-frontend/KotobaSpec)
+    (:to :redelivery-frontend/WasmBuildArtifact)
+    (:foreign-key :redelivery-frontend/entityId))
+
+  (relation :redelivery-frontend/appHasKotodamaManifest
+    (:from :redelivery-frontend/RedeliveryApp)
+    (:to :redelivery-frontend/KotodamaManifest)
+    (:foreign-key :redelivery-frontend/entityId))
+
+  (relation :redelivery-frontend/appHasMigrationPlan
+    (:from :redelivery-frontend/RedeliveryApp)
+    (:to :redelivery-frontend/MigrationPlan)
+    (:foreign-key :redelivery-frontend/entityId))
+
+  (relation :redelivery-frontend/appHasOperatorRunbook
+    (:from :redelivery-frontend/RedeliveryApp)
+    (:to :redelivery-frontend/OperatorRunbook)
+    (:foreign-key :redelivery-frontend/entityId))
+
+  (action :redelivery-frontend/activate-redelivery-app
+    (:target :redelivery-frontend/RedeliveryApp)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets the isActive flag to true and records the deployment timestamp, marking the application as live in production."))
+
+  (action :redelivery-frontend/compile-kotoba-spec
+    (:target :redelivery-frontend/KotobaSpec)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks the Kotoba specification as compiled and triggers creation of a linked WasmBuildArtifact."))
+
+  (action :redelivery-frontend/verify-wasm-artifact
+    (:target :redelivery-frontend/WasmBuildArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs verification checks on the build artifact and updates the isVerified flag accordingly."))
+
+  (action :redelivery-frontend/execute-migration-plan
+    (:target :redelivery-frontend/MigrationPlan)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Executes the migration between versions and records the executedTimestamp."))
+
+  (action :redelivery-frontend/approve-operator-runbook
+    (:target :redelivery-frontend/OperatorRunbook)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks the runbook as approved for operational use and updates the lastReviewed timestamp."))
+
+)
