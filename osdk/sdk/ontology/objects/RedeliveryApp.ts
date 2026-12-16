@@ -2,9 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { KotobaSpec } from './KotobaSpec.js';
-import type { KotodamaManifest } from './KotodamaManifest.js';
 import type { MigrationPlan } from './MigrationPlan.js';
 import type { OperatorRunbook } from './OperatorRunbook.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,34 +21,50 @@ import type {
 
 export namespace RedeliveryApp {
   export type PropertyKeys =
+    | 'activatedAt'
     | 'appName'
+    | 'canonicalTargetId'
     | 'category'
     | 'createdAt'
-    | 'deploymentTimestamp'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
     | 'language'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'waveNumber';
+    | 'wave';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly governingPlan: $SingleLinkAccessor<MigrationPlan>;
+    readonly governingRunbook: $SingleLinkAccessor<OperatorRunbook>;
     readonly kotobaSpecs: KotobaSpec.ObjectSet;
-    readonly kotodamaManifests: KotodamaManifest.ObjectSet;
-    readonly migrationPlans: MigrationPlan.ObjectSet;
-    readonly operatorRunbooks: OperatorRunbook.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'ActivatedAt'
+     */
+    readonly activatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'AppName'
      */
     readonly appName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -60,12 +77,6 @@ export namespace RedeliveryApp {
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DeploymentTimestamp'
-     */
-    readonly deploymentTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -105,6 +116,18 @@ export namespace RedeliveryApp {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -117,9 +140,9 @@ export namespace RedeliveryApp {
     /**
      *   property status: active
      *
-     *   display name: 'WaveNumber'
+     *   display name: 'Wave'
      */
-    readonly waveNumber: $PropType['integer'] | undefined;
+    readonly wave: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -150,7 +173,7 @@ export interface RedeliveryApp extends $ObjectTypeDefinition {
     strictProps: RedeliveryApp.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RedeliveryApp';
-    description: 'Top-level representation of the Itonami redelivery frontend application and its deployment state.';
+    description: 'Top-level governed application artifact representing a deployed Itonami redelivery service instance.';
     displayName: 'Redelivery Application';
     icon: {
       type: 'blueprint';
@@ -159,16 +182,17 @@ export interface RedeliveryApp extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      governingPlan: $ObjectMetadata.Link<MigrationPlan, false>;
+      governingRunbook: $ObjectMetadata.Link<OperatorRunbook, false>;
       kotobaSpecs: $ObjectMetadata.Link<KotobaSpec, true>;
-      kotodamaManifests: $ObjectMetadata.Link<KotodamaManifest, true>;
-      migrationPlans: $ObjectMetadata.Link<MigrationPlan, true>;
-      operatorRunbooks: $ObjectMetadata.Link<OperatorRunbook, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -177,9 +201,21 @@ export interface RedeliveryApp extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ActivatedAt'
+       */
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'AppName'
        */
       appName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,12 +228,6 @@ export interface RedeliveryApp extends $ObjectTypeDefinition {
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DeploymentTimestamp'
-       */
-      deploymentTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -237,6 +267,18 @@ export interface RedeliveryApp extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -249,9 +291,9 @@ export interface RedeliveryApp extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WaveNumber'
+       *   display name: 'Wave'
        */
-      waveNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      wave: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.RedeliveryApp';
     status: 'ACTIVE';

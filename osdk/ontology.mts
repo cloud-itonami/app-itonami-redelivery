@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-redelivery under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,25 @@ export const objRedeliveryApp = defineObject({
   apiName: "RedeliveryApp",
   displayName: "Redelivery Application",
   pluralDisplayName: "Redelivery Applications",
-  description: "Top-level representation of the Itonami redelivery frontend application and its deployment state.",
+  description: "Top-level governed application artifact representing a deployed Itonami redelivery service instance.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     appName: str(),
-    waveNumber: int(),
+    wave: int(),
     category: str(),
     language: str(),
-    deploymentTimestamp: ts(),
     isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    activatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,21 +156,24 @@ export const objKotobaSpec = defineObject({
   apiName: "KotobaSpec",
   displayName: "Kotoba S-Form Specification",
   pluralDisplayName: "Kotoba S-Form Specifications",
-  description: "A Kotoba S-form specification file governing the behavior and structure of the redelivery frontend.",
+  description: "Kotoba S-form ontology specification governing domain model definitions and invariants.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    specPath: str(),
-    specType: str(),
-    lineCount: int(),
-    lastModified: ts(),
+    specName: str(),
+    specVersion: str(),
+    conceptCount: int(),
     isCompiled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    compiledAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,45 +183,25 @@ export const objWasmBuildArtifact = defineObject({
   apiName: "WasmBuildArtifact",
   displayName: "WASM Build Artifact",
   pluralDisplayName: "WASM Build Artifacts",
-  description: "A compiled WebAssembly build artifact produced from the ClojureScript/Kotoba source.",
+  description: "Compiled WebAssembly build artifact produced from the ClojureScript frontend pipeline.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     artifactName: str(),
-    buildVersion: str(),
+    buildDigest: str(),
     artifactSizeBytes: int(),
-    buildTimestamp: ts(),
     isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKotodamaManifest = defineObject({
-  apiName: "KotodamaManifest",
-  displayName: "Kotodama Manifest",
-  pluralDisplayName: "Kotodama Manifests",
-  description: "JSON-LD manifest describing the Kotodama runtime configuration for the redelivery frontend.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    manifestPath: str(),
-    runtimeVersion: str(),
-    moduleCount: int(),
-    generatedTimestamp: ts(),
-    isValid: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    verifiedAt: ts(),
+    buildDurationMs: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -181,22 +211,25 @@ export const objMigrationPlan = defineObject({
   apiName: "MigrationPlan",
   displayName: "Migration Plan",
   pluralDisplayName: "Migration Plans",
-  description: "A migration plan (migration.edn) governing schema or data transitions between application versions.",
+  description: "Governed migration plan for transitioning between ontology or deployment states.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    migrationName: str(),
-    fromVersion: str(),
-    toVersion: str(),
-    estimatedDurationMs: int(),
-    isReversible: bool(),
-    executedTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    planName: str(),
+    sourceWave: int(),
+    targetWave: int(),
+    isExecuted: bool(),
+    executedAt: ts(),
+    stepCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -206,20 +239,52 @@ export const objOperatorRunbook = defineObject({
   apiName: "OperatorRunbook",
   displayName: "Operator Runbook",
   pluralDisplayName: "Operator Runbooks",
-  description: "An operator quickstart document providing step-by-step operational procedures for the redelivery frontend.",
+  description: "Approved operational runbook governing manual intervention procedures for the redelivery pipeline.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    runbookPath: str(),
-    sectionCount: int(),
-    lastReviewed: ts(),
+    runbookName: str(),
+    runbookVersion: str(),
     isApproved: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    approvedAt: ts(),
+    procedureCount: int(),
+    lastReviewedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objKotodamaManifest = defineObject({
+  apiName: "KotodamaManifest",
+  displayName: "Kotodama Manifest",
+  pluralDisplayName: "Kotodama Manifests",
+  description: "JSON-LD manifest binding Kotoba concepts to ontology metadata for governed artifact registration.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    manifestName: str(),
+    manifestVersion: str(),
+    conceptBindings: int(),
+    isValid: bool(),
+    validatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -248,14 +313,14 @@ export const linkAppContainsKotobaSpec = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkKotobaSpecProducesWasm = defineLink({
-  apiName: "kotobaSpecProducesWasm",
+export const linkKotobaSpecProducesWasmArtifact = defineLink({
+  apiName: "kotobaSpecProducesWasmArtifact",
   one: {
     object: objKotobaSpec,
     metadata: {
-      apiName: "buildArtifacts",
-      displayName: "buildArtifacts",
-      pluralDisplayName: "buildArtifacts",
+      apiName: "wasmArtifacts",
+      displayName: "wasmArtifacts",
+      pluralDisplayName: "wasmArtifacts",
       visibility: "NORMAL",
     },
   },
@@ -271,143 +336,132 @@ export const linkKotobaSpecProducesWasm = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAppHasKotodamaManifest = defineLink({
-  apiName: "appHasKotodamaManifest",
+export const linkMigrationPlanTargetsApp = defineLink({
+  apiName: "migrationPlanTargetsApp",
   one: {
-    object: objRedeliveryApp,
-    metadata: {
-      apiName: "kotodamaManifests",
-      displayName: "kotodamaManifests",
-      pluralDisplayName: "kotodamaManifests",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objKotodamaManifest,
-    metadata: {
-      apiName: "parentApp",
-      displayName: "parentApp",
-      pluralDisplayName: "parentApp",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkAppHasMigrationPlan = defineLink({
-  apiName: "appHasMigrationPlan",
-  one: {
-    object: objRedeliveryApp,
-    metadata: {
-      apiName: "migrationPlans",
-      displayName: "migrationPlans",
-      pluralDisplayName: "migrationPlans",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objMigrationPlan,
     metadata: {
-      apiName: "parentApp",
-      displayName: "parentApp",
-      pluralDisplayName: "parentApp",
+      apiName: "targetedApps",
+      displayName: "targetedApps",
+      pluralDisplayName: "targetedApps",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRedeliveryApp,
+    metadata: {
+      apiName: "governingPlan",
+      displayName: "governingPlan",
+      pluralDisplayName: "governingPlan",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAppHasOperatorRunbook = defineLink({
-  apiName: "appHasOperatorRunbook",
+export const linkOperatorRunbookCoversApp = defineLink({
+  apiName: "operatorRunbookCoversApp",
   one: {
-    object: objRedeliveryApp,
+    object: objOperatorRunbook,
     metadata: {
-      apiName: "operatorRunbooks",
-      displayName: "operatorRunbooks",
-      pluralDisplayName: "operatorRunbooks",
+      apiName: "coveredApps",
+      displayName: "coveredApps",
+      pluralDisplayName: "coveredApps",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objOperatorRunbook,
+    object: objRedeliveryApp,
     metadata: {
-      apiName: "parentApp",
-      displayName: "parentApp",
-      pluralDisplayName: "parentApp",
+      apiName: "governingRunbook",
+      displayName: "governingRunbook",
+      pluralDisplayName: "governingRunbook",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkKotodamaManifestBindsKotobaSpec = defineLink({
+  apiName: "kotodamaManifestBindsKotobaSpec",
+  one: {
+    object: objKotodamaManifest,
+    metadata: {
+      apiName: "boundSpecs",
+      displayName: "boundSpecs",
+      pluralDisplayName: "boundSpecs",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKotobaSpec,
+    metadata: {
+      apiName: "bindingManifest",
+      displayName: "bindingManifest",
+      pluralDisplayName: "bindingManifest",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiRedeliveryToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiRedeliveryGovernedRecords",
+      displayName: "itonamiRedeliveryGovernedRecords",
+      pluralDisplayName: "itonamiRedeliveryGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRedeliveryApp,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiRedeliveryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiRedeliveryDomainItems",
+      displayName: "itonamiRedeliveryDomainItems",
+      pluralDisplayName: "itonamiRedeliveryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRedeliveryApp,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionActivateRedeliveryApp = defineCreateObjectAction({
   objectType: objRedeliveryApp,
   apiName: "activate-redelivery-app",
   displayName: "Activate Redelivery App",
-  description: "Sets the isActive flag to true and records the deployment timestamp, marking the application as live in production.",
+  description: "Activates a redelivery application, setting isActive to true and recording the activation timestamp. Requires egressPermitted to be true per Green-Cross ADR-2608130100.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     appName: reqStr(),
-    waveNumber: reqInt(),
+    wave: reqInt(),
     category: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCompileKotobaSpec = defineCreateObjectAction({
-  objectType: objKotobaSpec,
-  apiName: "compile-kotoba-spec",
-  displayName: "Compile Kotoba Spec",
-  description: "Marks the Kotoba specification as compiled and triggers creation of a linked WasmBuildArtifact.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    specPath: reqStr(),
-    specType: reqStr(),
-    lineCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionVerifyWasmArtifact = defineCreateObjectAction({
-  objectType: objWasmBuildArtifact,
-  apiName: "verify-wasm-artifact",
-  displayName: "Verify WASM Artifact",
-  description: "Runs verification checks on the build artifact and updates the isVerified flag accordingly.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    artifactName: reqStr(),
-    buildVersion: reqStr(),
-    artifactSizeBytes: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionExecuteMigrationPlan = defineCreateObjectAction({
-  objectType: objMigrationPlan,
-  apiName: "execute-migration-plan",
-  displayName: "Execute Migration Plan",
-  description: "Executes the migration between versions and records the executedTimestamp.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    migrationName: reqStr(),
-    fromVersion: reqStr(),
-    toVersion: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -420,13 +474,70 @@ export const actionApproveOperatorRunbook = defineCreateObjectAction({
   objectType: objOperatorRunbook,
   apiName: "approve-operator-runbook",
   displayName: "Approve Operator Runbook",
-  description: "Marks the runbook as approved for operational use and updates the lastReviewed timestamp.",
+  description: "Approves an operator runbook for operational use, setting isApproved to true and recording the approval timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    runbookPath: reqStr(),
-    sectionCount: reqInt(),
-    lastReviewed: reqTs(),
+    runbookName: reqStr(),
+    runbookVersion: reqStr(),
+    isApproved: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCompileKotobaSpec = defineCreateObjectAction({
+  objectType: objKotobaSpec,
+  apiName: "compile-kotoba-spec",
+  displayName: "Compile Kotoba Spec",
+  description: "Compiles a Kotoba S-form specification, setting isCompiled to true, recording the compilation timestamp, and computing the validation digest.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    specName: reqStr(),
+    specVersion: reqStr(),
+    conceptCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionExecuteMigrationPlan = defineCreateObjectAction({
+  objectType: objMigrationPlan,
+  apiName: "execute-migration-plan",
+  displayName: "Execute Migration Plan",
+  description: "Executes a governed migration plan between waves, setting isExecuted to true and recording the execution timestamp. Validates executionMode before proceeding.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    planName: reqStr(),
+    sourceWave: reqInt(),
+    targetWave: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionVerifyWasmArtifact = defineCreateObjectAction({
+  objectType: objWasmBuildArtifact,
+  apiName: "verify-wasm-artifact",
+  displayName: "Verify WASM Artifact",
+  description: "Runs verification checks on a WASM build artifact, setting isVerified to true and recording the verification timestamp upon successful validation.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    artifactName: reqStr(),
+    buildDigest: reqStr(),
+    artifactSizeBytes: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

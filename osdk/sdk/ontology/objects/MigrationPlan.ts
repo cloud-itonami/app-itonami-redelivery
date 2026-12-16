@@ -17,25 +17,34 @@ import type {
 
 export namespace MigrationPlan {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'estimatedDurationMs'
-    | 'executedTimestamp'
+    | 'executedAt'
     | 'executionMode'
-    | 'fromVersion'
     | 'governanceStatus'
-    | 'isReversible'
-    | 'migrationName'
-    | 'toVersion'
+    | 'isExecuted'
+    | 'ontologyVerificationState'
+    | 'planName'
+    | 'repositoryAnchorId'
+    | 'sourceWave'
+    | 'stepCount'
+    | 'targetWave'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentApp: $SingleLinkAccessor<RedeliveryApp>;
+    readonly targetedApps: RedeliveryApp.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,15 +66,9 @@ export namespace MigrationPlan {
     /**
      *   property status: active
      *
-     *   display name: 'EstimatedDurationMs'
+     *   display name: 'ExecutedAt'
      */
-    readonly estimatedDurationMs: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ExecutedTimestamp'
-     */
-    readonly executedTimestamp: $PropType['timestamp'] | undefined;
+    readonly executedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -75,33 +78,51 @@ export namespace MigrationPlan {
     /**
      *   property status: active
      *
-     *   display name: 'FromVersion'
-     */
-    readonly fromVersion: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsReversible'
+     *   display name: 'IsExecuted'
      */
-    readonly isReversible: $PropType['boolean'] | undefined;
+    readonly isExecuted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly migrationName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ToVersion'
+     *   display name: 'PlanName'
      */
-    readonly toVersion: $PropType['string'] | undefined;
+    readonly planName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceWave'
+     */
+    readonly sourceWave: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StepCount'
+     */
+    readonly stepCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetWave'
+     */
+    readonly targetWave: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +165,7 @@ export interface MigrationPlan extends $ObjectTypeDefinition {
     strictProps: MigrationPlan.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MigrationPlan';
-    description: 'A migration plan (migration.edn) governing schema or data transitions between application versions.';
+    description: 'Governed migration plan for transitioning between ontology or deployment states.';
     displayName: 'Migration Plan';
     icon: {
       type: 'blueprint';
@@ -153,18 +174,24 @@ export interface MigrationPlan extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentApp: $ObjectMetadata.Link<RedeliveryApp, false>;
+      targetedApps: $ObjectMetadata.Link<RedeliveryApp, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,15 +213,9 @@ export interface MigrationPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EstimatedDurationMs'
+       *   display name: 'ExecutedAt'
        */
-      estimatedDurationMs: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ExecutedTimestamp'
-       */
-      executedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      executedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,33 +225,51 @@ export interface MigrationPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FromVersion'
-       */
-      fromVersion: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsReversible'
+       *   display name: 'IsExecuted'
        */
-      isReversible: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isExecuted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationName'
+       *   display name: 'OntologyVerificationState'
        */
-      migrationName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ToVersion'
+       *   display name: 'PlanName'
        */
-      toVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      planName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceWave'
+       */
+      sourceWave: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StepCount'
+       */
+      stepCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetWave'
+       */
+      targetWave: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

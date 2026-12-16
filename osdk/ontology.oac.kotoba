@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.redeliveryfrontend.ontology
+(ontology cloud.itonami.itonamiredelivery.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-redelivery")
-  (:iri-base "https://itonami.cloud/ns/redelivery-frontend#")
+  (:iri-base "https://itonami.cloud/ns/itonami-redelivery#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :redelivery-frontend/RedeliveryApp
+  (class :itonami-redelivery/RedeliveryApp
     (:extends [:kotoba/Resource])
-    (:implements [:redelivery-frontend/DomainGovernedArtifact])
-    (:primary-key :redelivery-frontend/entityId)
-    (:required [:redelivery-frontend/entityId :redelivery-frontend/appName :redelivery-frontend/waveNumber :redelivery-frontend/category :redelivery-frontend/language :redelivery-frontend/deploymentTimestamp :redelivery-frontend/isActive])
-    (:invariant "An application must have at least one approved OperatorRunbook before isActive can be set to true.")
-    (:meaning "governs the state transitions of the redelivery application from draft to active"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-redelivery/entityId)
+    (:required [:itonami-redelivery/entityId :itonami-redelivery/appName :itonami-redelivery/wave :itonami-redelivery/category :itonami-redelivery/language :itonami-redelivery/isActive :itonami-redelivery/activatedAt])
+    (:invariant "A RedeliveryApp must have egressPermitted=true before activation; isActive cannot transition from false to true without a valid KotobaSpec b")
+    (:meaning "governed-application-root"))
 
-  (class :redelivery-frontend/KotobaSpec
+  (class :itonami-redelivery/KotobaSpec
     (:extends [:kotoba/Resource])
-    (:implements [:redelivery-frontend/DomainGovernedArtifact])
-    (:primary-key :redelivery-frontend/entityId)
-    (:required [:redelivery-frontend/entityId :redelivery-frontend/specPath :redelivery-frontend/specType :redelivery-frontend/lineCount :redelivery-frontend/lastModified :redelivery-frontend/isCompiled])
-    (:invariant "A KotobaSpec cannot be marked isCompiled unless its specType is 'app' and lineCount is greater than zero.")
-    (:meaning "ensures that Kotoba S-form specifications are valid before WASM compilation"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-redelivery/entityId)
+    (:required [:itonami-redelivery/entityId :itonami-redelivery/specName :itonami-redelivery/specVersion :itonami-redelivery/conceptCount :itonami-redelivery/isCompiled :itonami-redelivery/compiledAt])
+    (:invariant "A KotobaSpec must have a non-empty conceptCount and a valid validationDigest before compilation is permitted.")
+    (:meaning "domain-model-specification"))
 
-  (class :redelivery-frontend/WasmBuildArtifact
+  (class :itonami-redelivery/WasmBuildArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:redelivery-frontend/DomainGovernedArtifact])
-    (:primary-key :redelivery-frontend/entityId)
-    (:required [:redelivery-frontend/entityId :redelivery-frontend/artifactName :redelivery-frontend/buildVersion :redelivery-frontend/artifactSizeBytes :redelivery-frontend/buildTimestamp :redelivery-frontend/isVerified])
-    (:invariant "An artifact cannot have isVerified true unless artifactSizeBytes is within the configured acceptable range.")
-    (:meaning "validates compiled WebAssembly artifacts against expected checksums and size bounds"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-redelivery/entityId)
+    (:required [:itonami-redelivery/entityId :itonami-redelivery/artifactName :itonami-redelivery/buildDigest :itonami-redelivery/artifactSizeBytes :itonami-redelivery/isVerified :itonami-redelivery/verifiedAt :itonami-redelivery/buildDurationMs])
+    (:invariant "A WasmBuildArtifact must have a non-empty buildDigest and artifactSizeBytes > 0 before verification can proceed.")
+    (:meaning "compiled-artifact"))
 
-  (class :redelivery-frontend/KotodamaManifest
+  (class :itonami-redelivery/MigrationPlan
     (:extends [:kotoba/Resource])
-    (:implements [:redelivery-frontend/DomainGovernedArtifact])
-    (:primary-key :redelivery-frontend/entityId)
-    (:required [:redelivery-frontend/entityId :redelivery-frontend/manifestPath :redelivery-frontend/runtimeVersion :redelivery-frontend/moduleCount :redelivery-frontend/generatedTimestamp :redelivery-frontend/isValid])
-    (:invariant "A MigrationPlan must have isReversible true before executedTimestamp can be set, unless an explicit override is recorded.")
-    (:meaning "enforces safe migration execution with rollback guarantees"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-redelivery/entityId)
+    (:required [:itonami-redelivery/entityId :itonami-redelivery/planName :itonami-redelivery/sourceWave :itonami-redelivery/targetWave :itonami-redelivery/isExecuted :itonami-redelivery/executedAt :itonami-redelivery/stepCount])
+    (:invariant "A MigrationPlan must have sourceWave < targetWave and executionMode set to VALIDATE_AND_EXECUTE before execution is allowed.")
+    (:meaning "state-transition-governor"))
 
-  (class :redelivery-frontend/MigrationPlan
+  (class :itonami-redelivery/OperatorRunbook
     (:extends [:kotoba/Resource])
-    (:implements [:redelivery-frontend/DomainGovernedArtifact])
-    (:primary-key :redelivery-frontend/entityId)
-    (:required [:redelivery-frontend/entityId :redelivery-frontend/migrationName :redelivery-frontend/fromVersion :redelivery-frontend/toVersion :redelivery-frontend/estimatedDurationMs :redelivery-frontend/isReversible :redelivery-frontend/executedTimestamp])
-    (:invariant "A KotodamaManifest cannot have isValid true unless moduleCount is greater than zero and runtimeVersion is non-empty.")
-    (:meaning "ensures the Kotodama JSON-LD manifest is structurally valid and version-consistent"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-redelivery/entityId)
+    (:required [:itonami-redelivery/entityId :itonami-redelivery/runbookName :itonami-redelivery/runbookVersion :itonami-redelivery/isApproved :itonami-redelivery/approvedAt :itonami-redelivery/procedureCount :itonami-redelivery/lastReviewedAt])
+    (:invariant "An OperatorRunbook must have procedureCount >= 1 and a lastReviewedAt timestamp within 90 days before approval is granted.")
+    (:meaning "operational-procedure"))
 
-  (class :redelivery-frontend/OperatorRunbook
+  (class :itonami-redelivery/KotodamaManifest
     (:extends [:kotoba/Resource])
-    (:implements [:redelivery-frontend/DomainGovernedArtifact])
-    (:primary-key :redelivery-frontend/entityId)
-    (:required [:redelivery-frontend/entityId :redelivery-frontend/runbookPath :redelivery-frontend/sectionCount :redelivery-frontend/lastReviewed :redelivery-frontend/isApproved])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An operator quickstart document providing step-by-step operational procedures for the redelivery frontend."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-redelivery/entityId)
+    (:required [:itonami-redelivery/entityId :itonami-redelivery/manifestName :itonami-redelivery/manifestVersion :itonami-redelivery/conceptBindings :itonami-redelivery/isValid :itonami-redelivery/validatedAt])
+    (:invariant "A KotodamaManifest must have conceptBindings > 0 and isValid=true before it can bind to any KotobaSpec.")
+    (:meaning "artifact-binding-registry"))
 
-  (relation :redelivery-frontend/appContainsKotobaSpec
-    (:from :redelivery-frontend/RedeliveryApp)
-    (:to :redelivery-frontend/KotobaSpec)
-    (:foreign-key :redelivery-frontend/entityId))
+  (relation :itonami-redelivery/appContainsKotobaSpec
+    (:from :itonami-redelivery/RedeliveryApp)
+    (:to :itonami-redelivery/KotobaSpec)
+    (:foreign-key :itonami-redelivery/entityId))
 
-  (relation :redelivery-frontend/kotobaSpecProducesWasm
-    (:from :redelivery-frontend/KotobaSpec)
-    (:to :redelivery-frontend/WasmBuildArtifact)
-    (:foreign-key :redelivery-frontend/entityId))
+  (relation :itonami-redelivery/kotobaSpecProducesWasmArtifact
+    (:from :itonami-redelivery/KotobaSpec)
+    (:to :itonami-redelivery/WasmBuildArtifact)
+    (:foreign-key :itonami-redelivery/entityId))
 
-  (relation :redelivery-frontend/appHasKotodamaManifest
-    (:from :redelivery-frontend/RedeliveryApp)
-    (:to :redelivery-frontend/KotodamaManifest)
-    (:foreign-key :redelivery-frontend/entityId))
+  (relation :itonami-redelivery/migrationPlanTargetsApp
+    (:from :itonami-redelivery/MigrationPlan)
+    (:to :itonami-redelivery/RedeliveryApp)
+    (:foreign-key :itonami-redelivery/entityId))
 
-  (relation :redelivery-frontend/appHasMigrationPlan
-    (:from :redelivery-frontend/RedeliveryApp)
-    (:to :redelivery-frontend/MigrationPlan)
-    (:foreign-key :redelivery-frontend/entityId))
+  (relation :itonami-redelivery/operatorRunbookCoversApp
+    (:from :itonami-redelivery/OperatorRunbook)
+    (:to :itonami-redelivery/RedeliveryApp)
+    (:foreign-key :itonami-redelivery/entityId))
 
-  (relation :redelivery-frontend/appHasOperatorRunbook
-    (:from :redelivery-frontend/RedeliveryApp)
-    (:to :redelivery-frontend/OperatorRunbook)
-    (:foreign-key :redelivery-frontend/entityId))
+  (relation :itonami-redelivery/kotodamaManifestBindsKotobaSpec
+    (:from :itonami-redelivery/KotodamaManifest)
+    (:to :itonami-redelivery/KotobaSpec)
+    (:foreign-key :itonami-redelivery/entityId))
 
-  (action :redelivery-frontend/activate-redelivery-app
-    (:target :redelivery-frontend/RedeliveryApp)
+  (cross-relation :itonami-redelivery/itonamiRedeliveryToRepositoryAnchor
+    (:from :itonami-redelivery/RedeliveryApp)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-redelivery/repositoryAnchorId))
+
+  (cross-relation :itonami-redelivery/itonamiRedeliveryToCanonicalParent
+    (:from :itonami-redelivery/RedeliveryApp)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-redelivery/canonicalTargetId))
+
+  (action :itonami-redelivery/activate-redelivery-app
+    (:target :itonami-redelivery/RedeliveryApp)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Sets the isActive flag to true and records the deployment timestamp, marking the application as live in production."))
+    (:meaning "Activates a redelivery application, setting isActive to true and recording the activation timestamp. Requires egressPermitted to be true per Green-Cross ADR-2608130100."))
 
-  (action :redelivery-frontend/compile-kotoba-spec
-    (:target :redelivery-frontend/KotobaSpec)
+  (action :itonami-redelivery/approve-operator-runbook
+    (:target :itonami-redelivery/OperatorRunbook)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks the Kotoba specification as compiled and triggers creation of a linked WasmBuildArtifact."))
+    (:meaning "Approves an operator runbook for operational use, setting isApproved to true and recording the approval timestamp."))
 
-  (action :redelivery-frontend/verify-wasm-artifact
-    (:target :redelivery-frontend/WasmBuildArtifact)
+  (action :itonami-redelivery/compile-kotoba-spec
+    (:target :itonami-redelivery/KotobaSpec)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs verification checks on the build artifact and updates the isVerified flag accordingly."))
+    (:meaning "Compiles a Kotoba S-form specification, setting isCompiled to true, recording the compilation timestamp, and computing the validation digest."))
 
-  (action :redelivery-frontend/execute-migration-plan
-    (:target :redelivery-frontend/MigrationPlan)
+  (action :itonami-redelivery/execute-migration-plan
+    (:target :itonami-redelivery/MigrationPlan)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Executes the migration between versions and records the executedTimestamp."))
+    (:meaning "Executes a governed migration plan between waves, setting isExecuted to true and recording the execution timestamp. Validates executionMode before proceeding."))
 
-  (action :redelivery-frontend/approve-operator-runbook
-    (:target :redelivery-frontend/OperatorRunbook)
+  (action :itonami-redelivery/verify-wasm-artifact
+    (:target :itonami-redelivery/WasmBuildArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks the runbook as approved for operational use and updates the lastReviewed timestamp."))
+    (:meaning "Runs verification checks on a WASM build artifact, setting isVerified to true and recording the verification timestamp upon successful validation."))
 
 )

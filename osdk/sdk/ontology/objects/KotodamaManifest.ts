@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RedeliveryApp } from './RedeliveryApp.js';
+import type { KotobaSpec } from './KotobaSpec.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,39 @@ import type {
 
 export namespace KotodamaManifest {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'conceptBindings'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'generatedTimestamp'
     | 'governanceStatus'
     | 'isValid'
-    | 'manifestPath'
-    | 'moduleCount'
-    | 'runtimeVersion'
+    | 'manifestName'
+    | 'manifestVersion'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
+    | 'validatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentApp: $SingleLinkAccessor<RedeliveryApp>;
+    readonly boundSpecs: KotobaSpec.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptBindings'
+     */
+    readonly conceptBindings: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -62,12 +77,6 @@ export namespace KotodamaManifest {
     /**
      *   property status: active
      *
-     *   display name: 'GeneratedTimestamp'
-     */
-    readonly generatedTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -80,27 +89,39 @@ export namespace KotodamaManifest {
     /**
      *   property status: active
      *
-     *   display name: 'ManifestPath'
+     *   display name: 'ManifestName'
      */
-    readonly manifestPath: $PropType['string'] | undefined;
+    readonly manifestName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ModuleCount'
+     *   display name: 'ManifestVersion'
      */
-    readonly moduleCount: $PropType['integer'] | undefined;
+    readonly manifestVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RuntimeVersion'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly runtimeVersion: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidatedAt'
+     */
+    readonly validatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface KotodamaManifest extends $ObjectTypeDefinition {
     strictProps: KotodamaManifest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotodamaManifest';
-    description: 'JSON-LD manifest describing the Kotodama runtime configuration for the redelivery frontend.';
+    description: 'JSON-LD manifest binding Kotoba concepts to ontology metadata for governed artifact registration.';
     displayName: 'Kotodama Manifest';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,30 @@ export interface KotodamaManifest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentApp: $ObjectMetadata.Link<RedeliveryApp, false>;
+      boundSpecs: $ObjectMetadata.Link<KotobaSpec, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptBindings'
+       */
+      conceptBindings: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,12 +218,6 @@ export interface KotodamaManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GeneratedTimestamp'
-       */
-      generatedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -203,27 +230,39 @@ export interface KotodamaManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ManifestPath'
+       *   display name: 'ManifestName'
        */
-      manifestPath: $PropertyDef<'string', 'nullable', 'single'>;
+      manifestName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ModuleCount'
+       *   display name: 'ManifestVersion'
        */
-      moduleCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      manifestVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RuntimeVersion'
+       *   display name: 'OntologyVerificationState'
        */
-      runtimeVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidatedAt'
+       */
+      validatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

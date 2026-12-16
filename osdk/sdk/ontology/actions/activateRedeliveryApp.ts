@@ -11,10 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateRedeliveryApp {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    activatedAt: {
+      displayName: 'ActivatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     appName: {
       displayName: 'AppName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     category: {
@@ -27,12 +39,6 @@ export namespace activateRedeliveryApp {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
-    };
-    deploymentTimestamp: {
-      displayName: 'DeploymentTimestamp';
-      multiplicity: false;
-      nullable: true;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -71,6 +77,18 @@ export namespace activateRedeliveryApp {
       nullable: true;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -83,8 +101,8 @@ export namespace activateRedeliveryApp {
       nullable: false;
       type: 'string';
     };
-    waveNumber: {
-      displayName: 'WaveNumber';
+    wave: {
+      displayName: 'Wave';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -92,16 +110,18 @@ export namespace activateRedeliveryApp {
   };
 
   /**
-   * Sets the isActive flag to true and records the deployment timestamp, marking the application as live in production.
+   * Activates a redelivery application, setting isActive to true and recording the activation timestamp. Requires egressPermitted to be true per Green-Cross ADR-2608130100.
    */
   export interface Params {
+    readonly activatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly appName: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly category: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly deploymentTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -115,17 +135,21 @@ export namespace activateRedeliveryApp {
 
     readonly language?: ActionParam.PrimitiveType<'string'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly waveNumber: ActionParam.PrimitiveType<'integer'>;
+    readonly wave: ActionParam.PrimitiveType<'integer'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Sets the isActive flag to true and records the deployment timestamp, marking the application as live in production.
+     * Activates a redelivery application, setting isActive to true and recording the activation timestamp. Requires egressPermitted to be true per Green-Cross ADR-2608130100.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateRedeliveryApp.Params,
@@ -140,30 +164,33 @@ export namespace activateRedeliveryApp {
 }
 
 /**
- * Sets the isActive flag to true and records the deployment timestamp, marking the application as live in production.
+ * Activates a redelivery application, setting isActive to true and recording the activation timestamp. Requires egressPermitted to be true per Green-Cross ADR-2608130100.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"timestamp">} [activatedAt]
  * @param {ActionParam.PrimitiveType<"string">} appName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} category
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [deploymentTimestamp]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
  * @param {ActionParam.PrimitiveType<"string">} [language]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} waveNumber
+ * @param {ActionParam.PrimitiveType<"integer">} wave
  */
 export interface activateRedeliveryApp extends ActionDefinition<activateRedeliveryApp.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateRedeliveryApp';
-    description: 'Sets the isActive flag to true and records the deployment timestamp, marking the application as live in production.';
+    description: 'Activates a redelivery application, setting isActive to true and recording the activation timestamp. Requires egressPermitted to be true per Green-Cross ADR-2608130100.';
     displayName: 'Activate Redelivery App';
     modifiedEntities: {
       RedeliveryApp: {
