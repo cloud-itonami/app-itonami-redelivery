@@ -11,6 +11,24 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace compileKotobaSpec {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    compiledAt: {
+      displayName: 'CompiledAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    conceptCount: {
+      displayName: 'ConceptCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,26 +65,26 @@ export namespace compileKotobaSpec {
       nullable: true;
       type: 'boolean';
     };
-    lastModified: {
-      displayName: 'LastModified';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    lineCount: {
-      displayName: 'LineCount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
-    specPath: {
-      displayName: 'SpecPath';
+    specName: {
+      displayName: 'SpecName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    specType: {
-      displayName: 'SpecType';
+    specVersion: {
+      displayName: 'SpecVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,9 +104,15 @@ export namespace compileKotobaSpec {
   };
 
   /**
-   * Marks the Kotoba specification as compiled and triggers creation of a linked WasmBuildArtifact.
+   * Compiles a Kotoba S-form specification, setting isCompiled to true, recording the compilation timestamp, and computing the validation digest.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly compiledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly conceptCount: ActionParam.PrimitiveType<'integer'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -101,13 +125,13 @@ export namespace compileKotobaSpec {
 
     readonly isCompiled?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lineCount: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly specPath: ActionParam.PrimitiveType<'string'>;
+    readonly specName: ActionParam.PrimitiveType<'string'>;
 
-    readonly specType: ActionParam.PrimitiveType<'string'>;
+    readonly specVersion: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace compileKotobaSpec {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks the Kotoba specification as compiled and triggers creation of a linked WasmBuildArtifact.
+     * Compiles a Kotoba S-form specification, setting isCompiled to true, recording the compilation timestamp, and computing the validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: compileKotobaSpec.Params,
@@ -132,29 +156,32 @@ export namespace compileKotobaSpec {
 }
 
 /**
- * Marks the Kotoba specification as compiled and triggers creation of a linked WasmBuildArtifact.
+ * Compiles a Kotoba S-form specification, setting isCompiled to true, recording the compilation timestamp, and computing the validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [compiledAt]
+ * @param {ActionParam.PrimitiveType<"integer">} conceptCount
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isCompiled]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
- * @param {ActionParam.PrimitiveType<"integer">} lineCount
- * @param {ActionParam.PrimitiveType<"string">} specPath
- * @param {ActionParam.PrimitiveType<"string">} specType
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} specName
+ * @param {ActionParam.PrimitiveType<"string">} specVersion
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface compileKotobaSpec extends ActionDefinition<compileKotobaSpec.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'compileKotobaSpec';
-    description: 'Marks the Kotoba specification as compiled and triggers creation of a linked WasmBuildArtifact.';
+    description: 'Compiles a Kotoba S-form specification, setting isCompiled to true, recording the compilation timestamp, and computing the validation digest.';
     displayName: 'Compile Kotoba Spec';
     modifiedEntities: {
       KotobaSpec: {

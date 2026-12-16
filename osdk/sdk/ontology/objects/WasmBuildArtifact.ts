@@ -19,16 +19,20 @@ export namespace WasmBuildArtifact {
   export type PropertyKeys =
     | 'artifactName'
     | 'artifactSizeBytes'
-    | 'buildTimestamp'
-    | 'buildVersion'
+    | 'buildDigest'
+    | 'buildDurationMs'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
     readonly sourceSpec: $SingleLinkAccessor<KotobaSpec>;
@@ -50,15 +54,21 @@ export namespace WasmBuildArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'BuildTimestamp'
+     *   display name: 'BuildDigest'
      */
-    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    readonly buildDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BuildVersion'
+     *   display name: 'BuildDurationMs'
      */
-    readonly buildVersion: $PropType['string'] | undefined;
+    readonly buildDurationMs: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -98,6 +108,18 @@ export namespace WasmBuildArtifact {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -107,6 +129,12 @@ export namespace WasmBuildArtifact {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +165,7 @@ export interface WasmBuildArtifact extends $ObjectTypeDefinition {
     strictProps: WasmBuildArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WasmBuildArtifact';
-    description: 'A compiled WebAssembly build artifact produced from the ClojureScript/Kotoba source.';
+    description: 'Compiled WebAssembly build artifact produced from the ClojureScript frontend pipeline.';
     displayName: 'WASM Build Artifact';
     icon: {
       type: 'blueprint';
@@ -146,10 +174,10 @@ export interface WasmBuildArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       sourceSpec: $ObjectMetadata.Link<KotobaSpec, false>;
@@ -173,15 +201,21 @@ export interface WasmBuildArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildTimestamp'
+       *   display name: 'BuildDigest'
        */
-      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      buildDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuildVersion'
+       *   display name: 'BuildDurationMs'
        */
-      buildVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      buildDurationMs: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,6 +255,18 @@ export interface WasmBuildArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -230,6 +276,12 @@ export interface WasmBuildArtifact extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.WasmBuildArtifact';
     status: 'ACTIVE';

@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { RedeliveryApp } from './RedeliveryApp.js';
 import type { WasmBuildArtifact } from './WasmBuildArtifact.js';
+import type { KotodamaManifest } from './KotodamaManifest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +19,47 @@ import type {
 
 export namespace KotobaSpec {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'compiledAt'
+    | 'conceptCount'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isCompiled'
-    | 'lastModified'
-    | 'lineCount'
-    | 'specPath'
-    | 'specType'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'specName'
+    | 'specVersion'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly buildArtifacts: WasmBuildArtifact.ObjectSet;
+    readonly bindingManifest: $SingleLinkAccessor<KotodamaManifest>;
     readonly parentApp: $SingleLinkAccessor<RedeliveryApp>;
+    readonly wasmArtifacts: WasmBuildArtifact.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompiledAt'
+     */
+    readonly compiledAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptCount'
+     */
+    readonly conceptCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +99,27 @@ export namespace KotobaSpec {
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LineCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly lineCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SpecPath'
+     *   display name: 'SpecName'
      */
-    readonly specPath: $PropType['string'] | undefined;
+    readonly specName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SpecType'
+     *   display name: 'SpecVersion'
      */
-    readonly specType: $PropType['string'] | undefined;
+    readonly specVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +162,7 @@ export interface KotobaSpec extends $ObjectTypeDefinition {
     strictProps: KotobaSpec.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaSpec';
-    description: 'A Kotoba S-form specification file governing the behavior and structure of the redelivery frontend.';
+    description: 'Kotoba S-form ontology specification governing domain model definitions and invariants.';
     displayName: 'Kotoba S-Form Specification';
     icon: {
       type: 'blueprint';
@@ -148,19 +171,38 @@ export interface KotobaSpec extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      buildArtifacts: $ObjectMetadata.Link<WasmBuildArtifact, true>;
+      bindingManifest: $ObjectMetadata.Link<KotodamaManifest, false>;
       parentApp: $ObjectMetadata.Link<RedeliveryApp, false>;
+      wasmArtifacts: $ObjectMetadata.Link<WasmBuildArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompiledAt'
+       */
+      compiledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptCount'
+       */
+      conceptCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +242,27 @@ export interface KotobaSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'OntologyVerificationState'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LineCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      lineCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SpecPath'
+       *   display name: 'SpecName'
        */
-      specPath: $PropertyDef<'string', 'nullable', 'single'>;
+      specName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SpecType'
+       *   display name: 'SpecVersion'
        */
-      specType: $PropertyDef<'string', 'nullable', 'single'>;
+      specVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
