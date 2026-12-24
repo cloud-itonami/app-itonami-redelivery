@@ -1,0 +1,10 @@
+{:itonami.blueprint/id "redelivery"
+ :itonami.blueprint/name "redelivery — scaffold without a defined function"
+ ;; ISIC Rev.5 5320: the code exists in the structure table in
+ ;; cloud-itonami/app-itonami-org-un-isic (data/rev5/classes.json). Taken from the name and
+ ;; ADR 2810211000 (再配便), because no file here says what it does.
+ :itonami.blueprint/isic-rev5 "5320"
+ :itonami.blueprint/domain :logistics/redelivery
+ ;; docs/operator-quickstart.md: one placeholder page, no component and
+ ;; no deploy configuration, so there is no :endpoint.
+ :itonami.blueprint/maturity :scaffolded}
